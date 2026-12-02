@@ -30,8 +30,27 @@ def parse_arguments():
     parser.add_argument("--recursive", "-r", action="store_true", help="...")
 
     # input linkML / CAMO schema
-    parser.add_argument("--schema", nargs="+", type=Path, required=True, help="...")
-    # TODO: do we allow more than 1 input schema?
+    parser.add_argument("--schema", type=Path, required=True, help="...")
+
+    # input JSON Schema (create own, use existing, use none)
+    schema_group = parser.add_mutually_exclusive_group()
+    schema_group.add_argument(
+        "--target-class",
+        nargs="+",
+        default=None,
+        help="classes to extract, the first one is the root of the answer",
+    )
+    schema_group.add_argument(
+        "--response-schema",
+        type=Path,
+        default=None,
+        help="use an existing JSON Schema instead of generating one",
+    )
+    schema_group.add_argument(
+        "--no-structured-output",
+        action="store_true",
+        help="send no JSON Schema to the LLM",
+    )
 
     # name of pdf extraction library
     parser.add_argument(
@@ -76,7 +95,9 @@ def parse_arguments():
 
     # check if given input paths are valid
     validate_paths(args.pdf)
-    validate_paths(args.schema)
+    validate_paths([args.schema])
+    if args.response_schema:
+        validate_paths([args.response_schema])
 
     return args
 

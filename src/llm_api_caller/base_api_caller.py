@@ -43,4 +43,6 @@ class Base_api_caller(ABC):
         pass  # if needed
 
     @abstractmethod
-    def call_api(self, prompt: str) -> CallResult: ...
+    def call_api(
+        self, prompt: str, response_schema: dict[str, Any] | None = None
+    ) -> CallResult: ...

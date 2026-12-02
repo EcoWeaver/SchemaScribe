@@ -4,9 +4,32 @@ from pathlib import Path
 
 from cli.arguments import parse_arguments
 from errors import UserError
-from extractor.extract import extract_pdfs
+from extractor.schema.reduce import (
+    SCHEMA_OUT_DIR,
+    build_json_schema,
+    default_target_class,
+    load_json_schema,
+)
+from extractor.text.extract import extract_pdfs
 from llm_api_caller import manager
 from llm_api_caller.errors_plugin_caller import UnknownPluginError
+
+
+# decide which JSON Schema is sent to the LLM
+def get_response_schema(args) -> dict | None:
+
+    if args.no_structured_output:
+        return None
+
+    if args.response_schema:
+        return load_json_schema(args.response_schema)
+
+    schema_path = args.schema
+    target_classes = args.target_class or [default_target_class(schema_path)]
+    json_path = build_json_schema(schema_path, target_classes, SCHEMA_OUT_DIR)
+    print(f"JSON Schema: {json_path}")
+
+    return load_json_schema(json_path)
 
 
 def run():
@@ -35,15 +58,16 @@ def run():
 
     # TODO
     #   - Promt
-    #   - Extract given class frome the LinkLM schema and save as Json
     #   - fuse Promt, schema class and extrated text
 
     prompt_path = Path("prompt") / "prompt.txt"  # Temporary
     prompt = prompt_path.read_text(encoding="utf-8")  # Temporary
     prompt = f"{prompt}\n\nText:\n{extracted_files}"  # Temporary
 
+    response_schema = get_response_schema(args)
+
     print("calling LLM...")  # Temporary
-    result = api_caller.call_api(prompt)  # Temporary
+    result = api_caller.call_api(prompt, response_schema=response_schema)
 
     # TODO save json
 

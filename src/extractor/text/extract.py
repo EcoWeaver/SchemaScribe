@@ -1,5 +1,5 @@
 from errors import UserError
-from extractor.loader import load_extractor
+from extractor.text.loader import load_extractor
 
 
 def extract_pdfs(paths, search_recursive, library):
