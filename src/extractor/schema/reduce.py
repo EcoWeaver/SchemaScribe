@@ -8,6 +8,7 @@ import yaml
 from linkml.generators.jsonschemagen import JsonSchemaGenerator
 from linkml_runtime.utils.schemaview import SchemaView
 
+from cli.config import SchemaConfig
 from errors import UserError
 
 # output folder for generated schemas (<repo>/data/schemas)
@@ -105,6 +106,22 @@ def build_json_schema(
 
 def load_json_schema(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+# decide which JSON Schema is sent to the LLM
+def get_response_schema(config: SchemaConfig) -> dict | None:
+
+    if config.no_structured_output:
+        return None
+
+    if config.response_schema:
+        return load_json_schema(config.response_schema)
+
+    target_classes = config.target_class or [default_target_class(config.schema_path)]
+    json_path = build_json_schema(config.schema_path, target_classes, SCHEMA_OUT_DIR)
+    print(f"JSON Schema: {json_path}")
+
+    return load_json_schema(json_path)
 
 
 # manually create a JSON Schema outside of the pipeline

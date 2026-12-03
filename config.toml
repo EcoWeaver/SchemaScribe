@@ -1,0 +1,31 @@
+# general
+[pdf]
+pdf_paths = ["src/Murphy2005.pdf"]
+recursive = true # search given directories recursively for fitting files
+extractor = "pymupdf" # default = pymupdf
+
+# schema specific
+[schema]
+schema_path = "src/causalmosaic.yaml"
+# no_structured_output = true
+target_class = ["CausalEdge"]
+# response_schema = "path/to/existing/schema"
+
+# llm specific
+[llm]
+plugin_name = "litellm"
+provider = "anthropic"
+base_url = "hahaPunktde"
+api_key = "m0ckAp1K3y"
+model_name = "flagshipModel-9m"
+temperature = 0.69
+# max_tokens = 3
+# top_p = 0.4
+timeout_llm = 3000
+max_retries = 4
+# extra_params
+
+# output files
+[output]
+output_dir = "out/"
+output_format = "json"

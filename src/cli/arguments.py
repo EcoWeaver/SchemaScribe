@@ -2,19 +2,6 @@ import argparse
 import json
 from pathlib import Path
 
-from errors import UserError
-
-
-def validate_paths(path_list):
-    # collect all non existing paths
-    missing_paths = [path for path in path_list if not path.exists()]
-
-    if missing_paths:
-        raise UserError(
-            "The following paths could not be found:\n"
-            + "\n".join(str(path) for path in missing_paths)
-        )
-
 
 def parse_arguments():
     parser = argparse.ArgumentParser(
@@ -23,81 +10,75 @@ def parse_arguments():
         usage="%(prog)s [options]",
     )
 
+    # path to config file (if no file is given, the default config is used)
+    parser.add_argument("--config", type=Path, default=Path("config.toml"), help="...")
+
+    # all options can be overridden or supplemented through command line arguments
     # input pdf files (as single / multiple files or whole dir ---> resolved later)
-    parser.add_argument("--pdf", nargs="+", type=Path, required=True, help="...")
+    parser.add_argument("--pdf-paths", nargs="+", type=Path, help="...")
 
     # input pdf files (as single / multiple files or whole dir ---> resolved later)
-    parser.add_argument("--recursive", "-r", action="store_true", help="...")
-
-    # input linkML / CAMO schema
-    parser.add_argument("--schema", type=Path, required=True, help="...")
-
-    # input JSON Schema (create own, use existing, use none)
-    schema_group = parser.add_mutually_exclusive_group()
-    schema_group.add_argument(
-        "--target-class",
-        nargs="+",
-        default=None,
-        help="classes to extract, the first one is the root of the answer",
-    )
-    schema_group.add_argument(
-        "--response-schema",
-        type=Path,
-        default=None,
-        help="use an existing JSON Schema instead of generating one",
-    )
-    schema_group.add_argument(
-        "--no-structured-output",
-        action="store_true",
-        help="send no JSON Schema to the LLM",
+    parser.add_argument(
+        "--recursive", "-r", action="store_true", default=None, help="..."
     )
 
     # name of pdf extraction library
     parser.add_argument(
         "--extractor",
         choices=["pymupdf", "docling", "marker"],
-        required=False,
-        default="pymupdf",
         help="...",
     )
 
-    # llm model informations (accesse via api)
-    parser.add_argument("--name_Plugin", default="litellm", type=str)
+    # input linkML / CAMO schema
+    parser.add_argument("--schema-path", type=Path, help="...")
+
+    # input JSON Schema (create own, use existing, use none)
     parser.add_argument(
-        "--base_url",
-        required=True,
-        help="Base URL is the API URL used to call your LLM model.",
+        "--target-class",
+        nargs="+",
+        default=None,
+        help="classes to extract, the first one is the root of the answer",
     )
-    parser.add_argument("--api_key", required=True, help="Your access key")
-    parser.add_argument("--model", required=True)
-    parser.add_argument("--temperature", type=float, default=0.7)
-    parser.add_argument("--max-tokens", type=int, default=None)
-    parser.add_argument("--top_p", type=float, default=None)
-    parser.add_argument("--timeout_llm", type=int, default=1200, help="in seconds")
-    parser.add_argument("--max_retries", type=int, default=2)
+    parser.add_argument(
+        "--response-schema",
+        type=Path,
+        default=None,
+        help="use an existing JSON Schema instead of generating one",
+    )
+    parser.add_argument(
+        "--no-structured-output",
+        action="store_true",
+        default=None,
+        help="send no JSON Schema to the LLM",
+    )
+
+    # llm model informations (accessed via api)
+    parser.add_argument("--plugin-name", type=str)
     parser.add_argument(
         "--provider",
         choices=["openai", "anthropic", "gemini"],
-        default="openai",
         help="API format",
     )
     parser.add_argument(
-        "--extra_params",
-        type=json_dict,
-        default={},
+        "--base-url",
+        help="Base URL is the API URL used to call your LLM model.",
     )
-    # TODO extra Parameter
+    parser.add_argument("--api-key", help="Your access key")
+    parser.add_argument("--model")
+    parser.add_argument("--temperature", type=float)
+    parser.add_argument("--max_tokens", type=int)
+    parser.add_argument("--top-p", type=float)
+    parser.add_argument("--timeout-llm", type=int, help="in seconds")
+    parser.add_argument("--max-retries", type=int)
+    parser.add_argument("--extra-params", type=json_dict)
 
     # output format
-    parser.add_argument("--outputFormat", required=False, default="rdf", help="...")
+    parser.add_argument("--output-dir", type=Path)
+    parser.add_argument(
+        "--output-format", choices=["csv", "yaml", "json", "rdf"], help="..."
+    )
 
     args = parser.parse_args()
-
-    # check if given input paths are valid
-    validate_paths(args.pdf)
-    validate_paths([args.schema])
-    if args.response_schema:
-        validate_paths([args.response_schema])
 
     return args
 
