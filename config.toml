@@ -15,7 +15,7 @@ target_class = ["CausalEdge"]
 [llm]
 plugin_name = "litellm"
 provider = "anthropic"
-base_url = "hahaPunktde"
+base_url = " "
 api_key = "m0ckAp1K3y"
 model_name = "flagshipModel-9m"
 temperature = 0.69

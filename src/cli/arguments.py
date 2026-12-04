@@ -64,9 +64,9 @@ def parse_arguments():
         help="Base URL is the API URL used to call your LLM model.",
     )
     parser.add_argument("--api-key", help="Your access key")
-    parser.add_argument("--model")
+    parser.add_argument("--model-name")
     parser.add_argument("--temperature", type=float)
-    parser.add_argument("--max_tokens", type=int)
+    parser.add_argument("--max-tokens", type=int)
     parser.add_argument("--top-p", type=float)
     parser.add_argument("--timeout-llm", type=int, help="in seconds")
     parser.add_argument("--max-retries", type=int)
