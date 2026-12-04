@@ -1,14 +1,19 @@
+from pathlib import Path
+
+from cli.config import PdfConfig
 from errors import UserError
-from extractor.loader import load_extractor
+from extractor.text.loader import load_extractor
 
 
-def extract_pdfs(paths, search_recursive, library):
+def extract_pdfs(config: PdfConfig):
     # iterate over all files to collect all files from directories
-    pdf_files = resolve_paths(paths, search_recursive)
+    pdf_files = resolve_paths(config.pdf_paths, config.recursive)
 
     # load library
-    extractor = load_extractor(library)
-    print(f"\nStarting extraction of {len(pdf_files)} PDF(s) with {library}  ...")
+    extractor = load_extractor(config.extractor)
+    print(
+        f"\nStarting extraction of {len(pdf_files)} PDF(s) with {config.extractor}  ..."
+    )
 
     # for later: use a data structure with more information
     # (like original file name, pages, ...)
@@ -31,7 +36,7 @@ def extract_pdfs(paths, search_recursive, library):
     return converted_files
 
 
-def resolve_paths(raw_paths, search_recursive):
+def resolve_paths(raw_paths: list[Path], search_recursive: bool):
     # use set to eliminate duplicates when searching directories
     file_paths = set()
     invalid_paths = set()

@@ -1,5 +1,7 @@
 from abc import ABC, abstractmethod
-from typing import Any, Literal, TypedDict
+from typing import Any, TypedDict
+
+from cli.config import LLMConfig
 
 
 class CallResult(TypedDict):
@@ -14,33 +16,24 @@ class CallResult(TypedDict):
 class Base_api_caller(ABC):
     name: str  # Registry-Name
 
-    def __init__(
-        self,
-        base_url: str,
-        api_key: str,
-        model: str,
-        temperature: float,
-        timeout: int,
-        max_retries: int,
-        max_tokens: int | None = None,
-        top_p: float | None = None,
-        provider: Literal["openai", "anthropic", "gemini"] = "openai",
-        **extra_params: Any,
-    ) -> None:
-        self.base_url = base_url
-        self.api_key = api_key
-        self.model = model
-        self.extra_params = extra_params
-        self.provider = provider
-        self.temperature = temperature
-        self.max_tokens = max_tokens
-        self.top_p = top_p
-        self.timeout = timeout
-        self.max_retries = max_retries
+    def __init__(self, config: LLMConfig) -> None:
+        self.provider = config.provider
+        self.base_url = config.base_url
+        self.api_key = config.api_key
+        self.model = config.model_name
+        self.temperature = config.temperature
+        self.max_tokens = config.max_tokens
+        self.top_p = config.top_p
+        self.timeout = config.timeout_llm
+        self.max_retries = config.max_retries
+        self.extra_params = config.extra_params
+
         self.setup()
 
     def setup(self) -> None:  # noqa: B027
         pass  # if needed
 
     @abstractmethod
-    def call_api(self, prompt: str) -> CallResult: ...
+    def call_api(
+        self, prompt: str, response_schema: dict[str, Any] | None = None
+    ) -> CallResult: ...

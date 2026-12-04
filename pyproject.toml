@@ -9,6 +9,7 @@ requires-python = ">=3.12"
 dependencies = [
     "pymupdf",
     "litellm",
+    "linkml"
 ]
 
 [project.scripts]
@@ -23,6 +24,7 @@ dev = [
     "pytest>=9.2",
     "pytest-cov>=7.1",
     "pytest-custom-exit-code",
+    "types-PyYAML",
 ]
 docs = [
     "sphinx>=8.2",
@@ -49,6 +51,10 @@ python_version = "3.12"
 files = ["src"]
 mypy_path = "src"
 explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["linkml.*", "linkml_runtime.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

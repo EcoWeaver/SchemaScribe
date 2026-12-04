@@ -11,10 +11,10 @@ class PdfExtractor(Protocol):
 
 
 SUPPORTED_EXTRACTORS = {
-    "docling": "extractor.docling_extractor:DoclingExtractor",
-    "marker": "extractor.marker_extractor:MarkerExtractor",
-    "pymupdf": "extractor.pymupdf_extractor:PyMuPdfExtractor",
-    # "alias": "extractor.alias:className",
+    "docling": "extractor.text.docling_extractor:DoclingExtractor",
+    "marker": "extractor.text.marker_extractor:MarkerExtractor",
+    "pymupdf": "extractor.text.pymupdf_extractor:PyMuPdfExtractor",
+    # "alias": "extractor.text.alias:className",
 }
 
 
