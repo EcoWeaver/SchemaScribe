@@ -121,7 +121,36 @@ def get_response_schema(config: SchemaConfig) -> dict | None:
     json_path = build_json_schema(config.schema_path, target_classes, SCHEMA_OUT_DIR)
     print(f"JSON Schema: {json_path}")
 
-    return load_json_schema(json_path)
+    return strip_rules(load_json_schema(json_path))
+
+
+RULE_KEYS = ("if", "then", "else")
+
+
+# remove rule conditions the server cannot enforce (if/then)
+def strip_rules(node: Any) -> Any:
+
+    if isinstance(node, list):
+        return [strip_rules(item) for item in node]
+
+    if not isinstance(node, dict):
+        return node
+
+    stripped = {}
+    for key, value in node.items():
+        if key in RULE_KEYS:
+            continue
+        stripped[key] = strip_rules(value)
+
+    # remove empty allOf entries
+    if "allOf" in stripped:
+        remaining = [part for part in stripped["allOf"] if part]
+        if remaining:
+            stripped["allOf"] = remaining
+        else:
+            del stripped["allOf"]
+
+    return stripped
 
 
 # manually create a JSON Schema outside of the pipeline

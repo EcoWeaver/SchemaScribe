@@ -4,10 +4,11 @@ import sys
 from cli.arguments import parse_arguments
 from cli.config import build_config
 from errors import UserError
-from extractor.schema.reduce import get_response_schema
+from extractor.schema.reduce import default_target_class, get_response_schema
 from extractor.text.extract import extract_pdfs
 from llm_api_caller import manager
 from llm_api_caller.errors_plugin_caller import UnknownPluginError
+from validator.schema import validate_answer
 
 
 def run():
@@ -44,7 +45,17 @@ def run():
     print("calling LLM...")  # Temporary
     result = api_caller.call_api(prompt, response_schema=response_schema)
 
-    # TODO save json
+    # check answer against the LinkML schema (first target class or tree_root)
+    schema_config = config.schema_config
+    target_classes = schema_config.target_class or [
+        default_target_class(schema_config.schema_path)
+    ]
+    validation = validate_answer(
+        result["answer"], str(schema_config.schema_path), target_classes[0]
+    )
+
+    # TODO retry with errors in prompt if not valid
+    # TODO save json (if valid)
 
     # print rep in the terminal Temporary
     print("\n--- ANSWER ---")
@@ -55,6 +66,11 @@ def run():
     print(f"Prompt tokens:     {result['prompt_tokens']}")
     print(f"Completion tokens: {result['completion_tokens']}")
     print(f"Total tokens:      {result['total_tokens']}")
+    print("\n--- VALIDATION ---")
+    if validation["valid"]:
+        print("OK")
+    for error in validation["errors"]:
+        print(f"{error['path']}: {error['message']}")
 
 
 def main():
