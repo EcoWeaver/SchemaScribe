@@ -1,5 +1,6 @@
 import json
 import sys
+from pathlib import Path
 
 from cli.arguments import parse_arguments
 from cli.config import build_config
@@ -8,6 +9,7 @@ from extractor.schema.reduce import default_target_class, get_response_schema
 from extractor.text.extract import extract_pdfs
 from llm_api_caller import manager
 from llm_api_caller.errors_plugin_caller import UnknownPluginError
+from prompt.prompt_fusion import prompt_fusion
 from validator.schema import validate_answer
 
 
@@ -30,17 +32,14 @@ def run():
 
     api_caller = plugin_cls(config.llm)  # TODO extra param
 
-    # TODO
-    #   - Prompt
-    #   - fuse Prompt, schema class and extrated text
-
-    # prompt_path = Path("prompt") / "prompt.txt"  # Temporary
-    # prompt = prompt_path.read_text(encoding="utf-8")  # Temporary
-    prompt = ""
-    prompt = f"{prompt}\n\nText:\n{extracted_files}"  # Temporary
-
     # reduce schema by given class
     response_schema = get_response_schema(config.schema_config)
+
+    prompt = prompt_fusion(
+        prompt_path=Path("prompt") / "prompt.txt",
+        schema=response_schema,
+        files=extracted_files,
+    )
 
     print("calling LLM...")  # Temporary
     result = api_caller.call_api(prompt, response_schema=response_schema)

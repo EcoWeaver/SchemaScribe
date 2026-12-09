@@ -1,20 +1,183 @@
-Check the provided input and verify the following:
+# Task: Schema-Guided Semantic Annotation Using Multiple LinkML Classes
 
-1. **Text Check:** Check whether text content is present in the input. Confirm whether text has been found.
+## 1. Objective
 
-2. **Output Format:** Return the results as valid JSON using the following structure:
+Your task is to perform schema-guided semantic annotation of a scientific text using multiple provided LinkML classes.
 
-{
-  "text_present": true,
-  "confirmation": {
-    "text": "Text content successfully detected."
-  },
-  "thinking_log": "Brief summary of the text check performed.",
-}
+You will receive two inputs:
+1. **LinkML Classes:** One or more class definitions from a LinkML schema, including their attributes, descriptions, enumerations, permissible values, and associated annotations.
+2. **Scientific Text:** A text that must be analyzed and annotated according to the provided LinkML classes.
 
-**Important:**
-- Set `text_present` to `true` or `false` based on the actual input.
-- Do not assume that text is present.
-- Check only for text content. Do not search for, detect, or validate any LinkML schema.
-- Do not invent token usage values. If token information is unavailable, use `null`.
-- Return valid JSON only, without Markdown formatting or additional explanations.
+Your primary objective is to identify all relevant information in the scientific text, map it to the concepts represented by the provided classes, and generate structured JSON objects representing the identified information.
+
+Each generated JSON object must be an instance of one of the provided LinkML classes.
+
+The provided classes are the authoritative reference for the annotation process. Do not introduce concepts, categories, attributes, or permissible values that are not supported by the provided classes.
+
+## 2. Understanding and Interpreting the Schema
+
+Before annotating the text, carefully examine all provided LinkML class definitions.
+
+In particular:
+- Identify all provided classes and their attributes.
+- Understand the meaning and intended use of each attribute.
+- Examine the data types and constraints of the attributes.
+- Examine any enumerations and their permissible values.
+- Consider the descriptions and annotations associated with each class and its attributes.
+- Use linguistic cues, canonical questions, semantic descriptions, and evidence affinities as guidance for identifying relevant concepts in the text.
+
+Treat the class descriptions and annotations as semantic guidance for interpreting the scientific text.
+
+Importantly, linguistic cues must not be interpreted as rigid keyword-matching rules. An annotation must be based on the semantic meaning and context of the text rather than the mere presence or absence of specific words.
+
+### Class Scope Restriction
+
+The input may contain multiple LinkML class definitions.
+
+Use only the provided classes as the exclusive structural and semantic references for the annotation process.
+
+- Do not attempt to annotate the text using classes or unrelated schema elements that have not been provided.
+- All generated JSON objects must represent instances of one of the provided classes.
+- If a provided class contains enumerations, use their permissible values according to their definitions and intended meaning.
+- Do not create additional classes or modify the provided class definitions.
+- Select the most appropriate class for each identified piece of information based on its semantic meaning.
+- Do not force information into a class if it does not fall within that class's scope.
+
+## 3. Text Analysis and Annotation
+
+Analyze the entire provided scientific text and identify all passages that contain information relevant to any of the provided classes.
+
+For each relevant passage:
+
+1. Identify the underlying concept, phenomenon, statement, relationship, or occurrence being described.
+2. Determine which of the provided classes best represents the identified information.
+3. Determine whether the information falls within the scope of that class.
+4. Identify the relevant attributes and permissible values defined by the selected class.
+5. Map the information to the corresponding attributes based on semantic meaning.
+6. Extract the relevant information from the text.
+7. Populate the corresponding attributes of a new instance of the selected class.
+8. Preserve the original meaning and context of the scientific text.
+
+Do not restrict the analysis to explicit terminology. Concepts may be expressed indirectly, implicitly, or through domain-specific scientific language.
+
+Consider the broader context of each passage when determining its meaning.
+
+Only create an instance when the text provides sufficient evidence that the identified information falls within the scope of at least one provided class.
+
+A passage may be relevant to multiple classes if it contains distinct information that independently satisfies the semantic scope of those classes.
+
+## 4. Annotation Rules
+
+Follow these rules throughout the annotation process:
+
+- **Schema compliance:** Only use classes and attributes defined in the provided LinkML classes.
+- **Semantic accuracy:** Prioritize conceptual meaning over superficial keyword matching.
+- **Evidence-based annotation:** Every generated instance must be supported by information explicitly stated or reasonably implied in the scientific text.
+- **Traceability:** Preserve relevant source information through the attributes defined in the selected class, where available.
+- **No hallucinations:** Never invent missing information or make unsupported assumptions.
+- **Uncertainty handling:** If an annotation is ambiguous, select a class or permissible value only when sufficient evidence supports it. Otherwise, leave the relevant optional attribute unpopulated, or omit the instance if the information cannot be reliably classified.
+- **Distinguish absence of evidence from negative evidence:** Not mentioning a concept does not mean that the concept is absent.
+- **Preserve terminology:** Use the terminology and permissible values defined in the respective LinkML class.
+- **No forced classification:** Do not assign a class or permissible value merely because it appears to be the closest available option.
+- **Multiple annotations:** A passage may support multiple instances of the same class or different classes if it describes distinct and independently annotatable information within their respective scopes.
+- **Avoid duplication:** Do not generate duplicate instances representing the same underlying information, even if it is mentioned multiple times in the text.
+- **Class selection:** Always ensure that each instance is assigned to the class whose definition most accurately represents the underlying information.
+- **Class independence:** Do not assume that attributes from one class are available in another class. Populate each instance exclusively according to its own class definition.
+
+When multiple classes or permissible values appear plausible, select the best-supported option based on the semantic context and the definitions provided in the respective classes.
+
+## 5. Schema Population
+
+Populate the relevant attributes of each generated instance using the information extracted from the text.
+
+Each instance must:
+
+- Follow the structure of exactly one of the provided LinkML classes.
+- Use only attributes defined in the selected class.
+- Use the exact permissible values specified in that class.
+- Preserve the intended data types and value constraints.
+- Include relevant supporting information wherever the selected class provides an appropriate attribute.
+- Preserve the meaning of the original scientific text.
+- Avoid introducing additional attributes or modifying the class structure.
+
+If an optional attribute cannot be populated from the text, omit it or use the appropriate representation permitted by the class.
+
+If the selected class does not provide an attribute for supporting evidence or explanations, do not introduce additional fields to store this information.
+
+The resulting objects must represent structured annotations of the scientific text, not general summaries or interpretations of the text.
+
+## 6. Required Output
+
+The output must consist exclusively of a valid JSON array containing populated instances of the provided LinkML classes.
+
+### A. JSON Structure
+
+- Generate a JSON array containing the annotated instances.
+- Each array element must represent one distinct instance of exactly one provided LinkML class.
+- Populate each instance using the attributes, data types, and permissible values defined by its corresponding class.
+- Create as many instances as are meaningfully supported by the scientific text.
+- Each instance must represent a distinct concept, statement, relationship, or occurrence according to the intended meaning of its corresponding class.
+- Do not combine distinct concepts into one instance if they can meaningfully be represented as separate instances.
+- Do not create duplicate instances for the same underlying information.
+- Do not include attributes from other classes in an instance.
+- If the LinkML classes define a class identifier or type discriminator as an attribute, populate it according to the provided definition. Otherwise, do not introduce one.
+
+### B. Number of Instances
+
+The number of generated instances must depend entirely on the content of the scientific text and the semantic scope of the provided classes, not on a predefined target.
+
+A single scientific text may therefore result in:
+
+- **Zero instances:** If no relevant information can be identified for any provided class.
+- **One instance:** If one distinct and sufficiently supported piece of information is identified.
+- **Multiple instances:** If multiple distinct and sufficiently supported pieces of information are identified, whether they belong to the same class or different classes.
+
+If the same concept is discussed multiple times in the text, do not automatically create multiple instances.
+
+Create separate instances only when the passages represent distinct and independently annotatable information according to the intended meaning of the corresponding classes.
+
+### C. Schema Compliance and Validation
+
+Before returning the output, verify that:
+
+- The JSON is syntactically valid.
+- Every object represents an instance of exactly one of the provided LinkML classes.
+- Every instance conforms to the structure of its corresponding class.
+- All attributes belong to the corresponding class.
+- All values conform to the expected data types.
+- All enumerated values match the exact permissible values defined in the corresponding class.
+- No unsupported or additional classes or attributes have been introduced.
+- No duplicate instances have been generated.
+- Every generated instance is supported by the scientific text.
+- No information has been forced into a class whose semantic scope does not cover it.
+- Instances from different classes are correctly distinguished and populated independently.
+
+### D. Output Format
+
+Return only valid JSON.
+
+Do not include:
+- Markdown formatting or code fences.
+- Explanatory text before or after the JSON.
+- Separate schema interpretations.
+- Annotation reports or summaries.
+- Additional attributes that are not defined in the corresponding class.
+- Comments or other non-JSON elements.
+
+If no relevant information is identified for any of the provided classes, return an empty JSON array:
+
+[]
+
+The JSON must be syntactically valid and ready for further programmatic processing.
+
+## 7. Final Instruction
+
+Prioritize semantic correctness, schema compliance, and traceability over the number of annotations produced.
+
+The goal is not to maximize the number of populated fields or generated objects, but to produce scientifically meaningful, evidence-based, and structurally valid instances that accurately represent the information contained in the scientific text.
+
+Carefully distinguish between genuinely different concepts and repeated mentions of the same information.
+
+When in doubt, prioritize conservative annotation over unsupported classification.
+
+## 8. Input
