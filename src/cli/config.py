@@ -2,10 +2,18 @@ import tomllib
 from pathlib import Path
 from typing import Any, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 from pydantic_core import PydanticUndefined
 
 from errors import UserError
+from grounding.ontology_mapping import get_available_databases
 
 
 class PdfConfig(BaseModel):
@@ -53,6 +61,27 @@ class LLMConfig(BaseModel):
     extra_params: dict[str, Any] = {}
 
 
+class GroundingConfig(BaseModel):
+    databases: list[str] | None = None
+
+    @field_validator("databases")
+    @classmethod
+    def validate_database(cls, value: list[str] | None) -> list[str] | None:
+        print("validation")
+        print(value)
+        if value is None:
+            return value
+        choices = get_available_databases()
+        invalid_choices = [db for db in value if db not in choices]
+        if invalid_choices:
+            raise ValueError(
+                "Please choose from the available databases for the ontology mapping!"
+                f"\nList of invalid databases: {invalid_choices}"
+                f"\nAvailable choices: {choices}"
+            )
+        return value
+
+
 class OutputConfig(BaseModel):
     output_dir: Path
     output_format: Literal["csv", "yaml", "json", "rdf"] = "rdf"
@@ -70,6 +99,9 @@ class Config(BaseModel):
 
     # llm
     llm: LLMConfig
+
+    # grounding
+    grounding: GroundingConfig
 
     # output
     output: OutputConfig
@@ -92,8 +124,12 @@ def build_config(args):
                 f"\n{e}"
             ) from e
 
+    print("data: ")
+    print(data)
     for group, options in data.items():
         config[group].update(options)
+    print("\nconfig")
+    print(config)
 
     # override and supplement the config using the command line arguments
     for key, value in vars(args).items():
@@ -103,12 +139,22 @@ def build_config(args):
             if key in options:
                 config[group][key] = value
                 break
-
+    print("\npost überschreiben: ")
+    print(config)
     try:
         config = Config.model_validate(config)
     except ValidationError as e:
+        errors = []
+        for err in e.errors():
+            loc = ".".join(str(loc) for loc in err["loc"])
+            msg = err.get("ctx", {}).get("error", err["msg"])
+            errors.append(f"{loc}\n  {msg}\n")
+
+        error_message = "\n".join(errors)
+
         raise UserError(
-            f"The provided config does not meet the specification. \n{e}"
+            "The provided config does not meet the specification! "
+            f" --->  {e.error_count()} validation errors:\n{error_message}"
         ) from e
 
     # check if given input paths are valid

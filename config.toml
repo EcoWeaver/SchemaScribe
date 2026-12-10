@@ -25,6 +25,10 @@ timeout_llm = 3000
 max_retries = 4
 # extra_params
 
+# grounding
+[grounding]
+databases = ["ontoportal"]
+
 # output files
 [output]
 output_dir = "out/"

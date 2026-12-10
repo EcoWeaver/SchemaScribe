@@ -2,6 +2,8 @@ import argparse
 import json
 from pathlib import Path
 
+from grounding.ontology_mapping import get_available_databases
+
 
 def parse_arguments():
     parser = argparse.ArgumentParser(
@@ -71,6 +73,16 @@ def parse_arguments():
     parser.add_argument("--timeout-llm", type=int, help="in seconds")
     parser.add_argument("--max-retries", type=int)
     parser.add_argument("--extra-params", type=json_dict)
+
+    # grounding
+    parser.add_argument(
+        "--databases",
+        nargs="+",
+        choices=get_available_databases(),
+        default=None,
+        help="List of databases used for mapping entities to ontologies. "
+        "(if this is empty, all available databases are queried)",
+    )
 
     # output format
     parser.add_argument("--output-dir", type=Path)
