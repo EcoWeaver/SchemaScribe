@@ -9,7 +9,7 @@ class PluginError(UserError):
 
 class UnknownPluginError(PluginError):
     def __init__(self, name: str, available: list[str]):
-        super().__init__(f"Unknown plugin '{name}'. Available: {available}")
+        super().__init__(f"Unknown plugin <{name}>. Available: {available}")
 
 
 # LiteLLM errors
