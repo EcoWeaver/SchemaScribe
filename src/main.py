@@ -61,28 +61,29 @@ def run():
 
     end1 = time.perf_counter()
 
-    response_retry, Validation = call_retry(
-        api_caller=api_caller,
-        result=result,
-        validation=validation,
-        response_schema=response_schema,
-        schema_path=str(schema_config.schema_path),
-        target_class=target_classes[0],
-        extracted_files=extracted_files,
-        retry_attempts=config.llm.retry_attempts_llm_call,
-    )
-    # Temp
-    save_json(
-        response_retry["answer"],
-        config.output.output_dir / "answer.json",
-        suffix="retry",
-    )
-    if not Validation["valid"]:
-        save_json(
-            Validation["errors"],
-            config.output.output_dir / "answer.json",
-            suffix="retry_invalid",
+    if not validation ["valid"]:
+        response_retry, Validation = call_retry(
+            api_caller=api_caller,
+            result=result,
+            validation=validation,
+            response_schema=response_schema,
+            schema_path=str(schema_config.schema_path),
+            target_class=target_classes[0],
+            extracted_files=extracted_files,
+            retry_attempts=config.llm.retry_attempts_llm_call,
         )
+        # Temp
+        save_json(
+            response_retry["answer"],
+            config.output.output_dir / "answer.json",
+            suffix="retry",
+        )
+        if not Validation["valid"]:
+            save_json(
+                Validation["errors"],
+                config.output.output_dir / "answer.json",
+                suffix="retry_invalid",
+            )
 
     end2 = time.perf_counter()
     print(f"firstcall: <{start - end1:.4f}>")
