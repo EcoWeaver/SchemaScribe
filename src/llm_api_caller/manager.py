@@ -2,8 +2,9 @@ import importlib.util
 import logging
 from pathlib import Path
 
+from errors import PluginError, UnknownPluginError
+
 from .base_api_caller import Base_api_caller
-from .errors_plugin_caller import PluginError, UnknownPluginError
 
 log = logging.getLogger(__name__)
 
@@ -15,9 +16,9 @@ class Plugin_manager:
     def register(self, name: str):
         def deco(cls):
             if not (isinstance(cls, type) and issubclass(cls, Base_api_caller)):
-                raise PluginError(f"{cls!r} erbt nicht von BaseAPICaller")
+                raise PluginError(f"{cls!r} does not inherit from BaseAPICaller")
             if name in self._plugins:
-                raise PluginError(f"Plugin '{name}' ist schon registriert")
+                raise PluginError(f"Plugin '{name}' is already registered")
             cls.name = name
             self._plugins[name] = cls
             return cls
@@ -35,13 +36,11 @@ class Plugin_manager:
                     f"api_caller_plugin_{file.stem}", file
                 )
                 if spec is None or spec.loader is None:
-                    raise PluginError(
-                        f"{file.name} kann nicht als Modul geladen werden"
-                    )
+                    raise PluginError(f"{file.name} cannot be loaded as a module")
                 module = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(module)
             except Exception as e:
-                log.warning("Plugin %s übersprungen: %s", file.name, e)
+                log.warning("Skipping plugin %s: %s", file.name, e)
                 log.debug("Details:", exc_info=True)
 
     def get(self, name: str) -> type[Base_api_caller]:

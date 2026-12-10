@@ -52,6 +52,8 @@ class LLMConfig(BaseModel):
 
     extra_params: dict[str, Any] = {}
 
+    retry_attempts_llm_call: int = 2
+
 
 class OutputConfig(BaseModel):
     output_dir: Path

@@ -71,6 +71,7 @@ def parse_arguments():
     parser.add_argument("--timeout-llm", type=int, help="in seconds")
     parser.add_argument("--max-retries", type=int)
     parser.add_argument("--extra-params", type=json_dict)
+    parser.add_argument("--retry-attempts-llm-call", type=int)
 
     # output format
     parser.add_argument("--output-dir", type=Path)
