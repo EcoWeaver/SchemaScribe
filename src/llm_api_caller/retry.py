@@ -18,7 +18,9 @@ def call_retry(
 
     while not validation["valid"] and retry_attempts > 0:
         prompt_retry = prompt_fusion(
-            Path("prompt") / "repair_prompt.txt",
+            Path(__file__).resolve().parents[1]
+            / "prompt"
+            / "repair_prompt.txt",
             response_schema,
             extracted_files,
             validation["errors"],
