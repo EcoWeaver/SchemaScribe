@@ -1,4 +1,5 @@
 from pathlib import Path
+from extractor.text.model import RawExtraction
 
 from errors import UserError
 
@@ -13,7 +14,13 @@ class PyMuPdfExtractor:
 
         self._pymupdf = pymupdf
 
-    def to_markdown(self, pdf_path: Path) -> str:
-        doc = self._pymupdf.open(str(pdf_path))
-        # rapidocr package is needed for ocr usage, maybe we can add it later
-        return doc.to_markdown(use_ocr=False)  # type: ignore[attr-defined]
+    def extract(self, pdf_path: Path) -> RawExtraction:
+        with self._pymupdf.open(str(pdf_path)) as doc:
+            # rapidocr package is needed for ocr usage if wanted
+            text = doc.to_markdown(use_ocr=False)  # type: ignore[attr-defined]
+            return RawExtraction(
+                text=text,
+                content_format="markdown",
+                page_count=doc.page_count,
+                metadata=dict(doc.metadata or {}),
+            )

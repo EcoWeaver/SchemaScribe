@@ -1,4 +1,5 @@
 from pathlib import Path
+from extractor.text.model import RawExtraction
 
 from errors import UserError
 
@@ -20,6 +21,12 @@ class DoclingExtractor:
 
         return self._converter
 
-    def to_markdown(self, pdf_path: Path) -> str:
-        result = self._get_converter().convert(str(pdf_path))
-        return result.document.export_to_markdown()
+    def extract(self, pdf_path: Path) -> RawExtraction:
+        document = self._get_converter().convert(str(pdf_path)).document
+        origin = getattr(document, "origin", None)
+        return RawExtraction(
+            text=document.export_to_markdown(),
+            content_format="markdown",
+            page_count=len(document.pages),
+            metadata=origin.model_dump(mode="json") if origin else {},
+        )

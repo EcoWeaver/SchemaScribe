@@ -1,4 +1,5 @@
 from pathlib import Path
+from extractor.text.model import RawExtraction
 
 from errors import UserError
 
@@ -22,11 +23,19 @@ class MarkerExtractor:
 
         return self._converter
 
-    def to_markdown(self, pdf_path: Path) -> str:
+    def extract(self, pdf_path: Path) -> RawExtraction:
         converter = self._get_converter()
         from marker.output import text_from_rendered  # type: ignore[import-not-found]
 
-        # returns (markdown_text, metadata, images) ---> we only take the first one
-        text, _, _ = text_from_rendered(converter(str(pdf_path)))
+        rendered = converter(str(pdf_path))
+        # returns (markdown_text, file_extension, images), only text is used
+        text, _, _ = text_from_rendered(rendered)
 
-        return text
+        metadata = getattr(rendered, "metadata", None) or {}
+        page_stats = metadata.get("page_stats")
+        return RawExtraction(
+            text=text,
+            content_format="markdown",
+            page_count=len(page_stats) if page_stats is not None else None,
+            metadata=metadata,
+        )

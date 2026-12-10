@@ -18,7 +18,8 @@ def run():
     print(config)  # for debug purposes only
 
     # extract information from pdf via given library
-    extracted_files = extract_pdfs(config.pdf)
+    report = extract_pdfs(config.pdf)
+    extracted_files = {doc.file_name: doc.content for doc in report.usable_documents} # errors/failures are not passed, noted in output
 
     # init and load llm caller
     try:

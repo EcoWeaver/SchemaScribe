@@ -1,11 +1,39 @@
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from cli.config import PdfConfig
 from errors import UserError
+from extractor.text.checks import run_checks
 from extractor.text.loader import load_extractor
+from extractor.text.model import ExtractedDocument, RawExtraction
 
 
-def extract_pdfs(config: PdfConfig):
+@dataclass
+class ExtractionReport:
+    documents: list[ExtractedDocument] = field(default_factory=list)
+    failures: list[tuple[Path, Exception]] = field(default_factory=list)
+
+    @property
+    def usable_documents(self) -> list[ExtractedDocument]:
+        # a document with an ERROR stays in the report but is not passed on
+        return [doc for doc in self.documents if not doc.has_errors]
+
+
+def build_document(
+    path: Path, raw: RawExtraction, extractor_name: str
+) -> ExtractedDocument:
+    return ExtractedDocument(
+        source_path=path,
+        source_type="pdf",
+        extractor=extractor_name,
+        content=raw.text,
+        content_format=raw.content_format,
+        page_count=raw.page_count,
+        raw_metadata=raw.metadata,
+    )
+
+
+def extract_pdfs(config: PdfConfig) -> ExtractionReport:
     # iterate over all files to collect all files from directories
     pdf_files = resolve_paths(config.pdf_paths, config.recursive)
 
@@ -15,25 +43,39 @@ def extract_pdfs(config: PdfConfig):
         f"\nStarting extraction of {len(pdf_files)} PDF(s) with {config.extractor}  ..."
     )
 
-    # for later: use a data structure with more information
-    # (like original file name, pages, ...)
-    converted_files = {}
-    failed_files = []
+    report = ExtractionReport()
     for file_path in pdf_files:
         try:
-            converted_files[file_path.name] = extractor.to_markdown(file_path)
-            print(f"  - Successfully converted <{file_path.name}> to Markdown ...")
+            raw = extractor.extract(file_path)
+            doc = build_document(file_path, raw, config.extractor)
+            doc.issues = run_checks(doc)
+        except UserError:
+            # e.g. library not installed: stop with a clear message
+            raise
         except Exception as e:
-            failed_files.append((file_path, e))
+            report.failures.append((file_path, e))
             print(f"  - Warning: failed to process <{file_path.name}> ")
+            continue
 
-    if failed_files:
-        print(f"\nFailed to convert {len(failed_files)} file(s)!")
-        print(failed_files)
+        report.documents.append(doc)
+        print(
+            f"  - Converted <{doc.file_name}>: "
+            f"{doc.page_count} page(s), {doc.word_count} words"
+        )
+        for issue in doc.issues:
+            print(f"      [{issue.severity}] {issue.field_name}: {issue.message}")
+        if doc.has_errors:
+            print("      -> This file is skipped.")
 
-        # could save results as .md file here if needed
+    if report.failures:
+        print(f"\nFailed to convert {len(report.failures)} file(s)!")
+        for path, error in report.failures:
+            print(f"  - {path.name}: {error}")
 
-    return converted_files
+    if not report.usable_documents:
+        raise UserError("No file could be extracted without errors.")
+
+    return report
 
 
 def resolve_paths(raw_paths: list[Path], search_recursive: bool):

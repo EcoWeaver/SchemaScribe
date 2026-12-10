@@ -1,13 +1,14 @@
 import importlib
 from pathlib import Path
 from typing import Protocol, runtime_checkable
+from extractor.text.model import RawExtraction
 
 from errors import UserError
 
 
 @runtime_checkable
 class PdfExtractor(Protocol):
-    def to_markdown(self, pdf_path: Path) -> str: ...
+    def extract(self, pdf_path: Path) -> RawExtraction: ...
 
 
 SUPPORTED_EXTRACTORS = {
