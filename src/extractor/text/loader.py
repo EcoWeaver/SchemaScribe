@@ -1,9 +1,9 @@
 import importlib
 from pathlib import Path
 from typing import Protocol, runtime_checkable
-from extractor.text.model import RawExtraction
 
 from errors import UserError
+from extractor.text.model import RawExtraction
 
 
 @runtime_checkable

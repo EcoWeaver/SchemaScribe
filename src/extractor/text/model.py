@@ -27,7 +27,9 @@ class Issue(BaseModel):
 
 
 class Section(BaseModel):
-    """Reserved for later. Could/should contain offset points into ExtractedDocument.content for reference."""
+    """Reserved for later.
+    Could / should contain offset points into
+    ExtractedDocument.content for reference."""
 
     title: str
     level: int = Field(ge=1)

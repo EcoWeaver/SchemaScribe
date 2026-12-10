@@ -19,7 +19,8 @@ def run():
 
     # extract information from pdf via given library
     report = extract_pdfs(config.pdf)
-    extracted_files = {doc.file_name: doc.content for doc in report.usable_documents} # errors/failures are not passed, noted in output
+    # errors/failures are not passed, noted in output
+    extracted_files = {doc.file_name: doc.content for doc in report.usable_documents}
 
     # init and load llm caller
     try:

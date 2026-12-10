@@ -1,7 +1,7 @@
 from pathlib import Path
-from extractor.text.model import RawExtraction
 
 from errors import UserError
+from extractor.text.model import RawExtraction
 
 
 class MarkerExtractor:
